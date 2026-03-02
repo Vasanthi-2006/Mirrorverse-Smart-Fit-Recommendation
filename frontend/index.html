@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion AR Assistant - Virtual Stylist</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1><i class="fas fa-magic"></i> Fashion AR Assistant</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#analyze" class="nav-link">Analyze</a></li>
+                <li><a href="#recommendations" class="nav-link">Outfits</a></li>
+                <li><a href="#profile" class="nav-link">Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HOME SECTION -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h2>Virtual Fashion Stylist at Your Fingertips</h2>
+            <p>Get personalized dress recommendations, size predictions, and complete outfit suggestions based on your body type and style preferences.</p>
+            <button class="btn btn-primary" onclick="scrollTo('analyze')">Get Started</button>
+        </div>
+    </section>
+
+    <!-- ANALYZE SECTION -->
+    <section id="analyze" class="analyze-section">
+        <div class="container">
+            <h2>Analyze Your Body</h2>
+            <p class="subtitle">Upload a photo to get personalized measurements and recommendations</p>
+            
+            <div class="analyze-container">
+                <div class="upload-box">
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <label for="imageInput" class="upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag and drop</p>
+                        <span>PNG, JPG, GIF up to 50MB</span>
+                    </label>
+                    <img id="previewImage" alt="" style="display: none; max-width: 100%; max-height: 400px;">
+                </div>
+
+                <div class="form-group">
+                    <label for="userHeight">Your Height (cm):</label>
+                    <input type="number" id="userHeight" placeholder="170" value="170" min="100" max="250">
+                </div>
+
+                <button class="btn btn-secondary" id="analyzeBtn" onclick="analyzeImage()" style="display: none;">
+                    <i class="fas fa-search"></i> Analyze Image
+                </button>
+            </div>
+
+            <div id="loadingSpinner" class="spinner" style="display: none;"></div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" style="display: none;" class="results-section">
+                <div class="measurements-box">
+                    <h3>Your Measurements</h3>
+                    <div class="measurements-grid">
+                        <div class="measurement-item">
+                            <span class="label">Body Type</span>
+                            <span class="value" id="bodyTypeResult">-</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="label">Bust</span>
+                            <span class="value" id="bustResult">-</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="label">Waist</span>
+                            <span class="value" id="waistResult">-</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="label">Hip</span>
+                            <span class="value" id="hipResult">-</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="label">Height</span>
+                            <span class="value" id="heightResult">-</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="label">Recommended Size</span>
+                            <span class="value" id="sizeResult">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="getRecommendations()">
+                    <i class="fas fa-heart"></i> Get Outfit Recommendations
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- RECOMMENDATIONS SECTION -->
+    <section id="recommendations" class="recommendations-section">
+        <div class="container">
+            <h2>Your Personalized Outfits</h2>
+            <p class="subtitle">Outfits tailored to your body type and style</p>
+
+            <div class="filters">
+                <select id="styleFilter" onchange="filterRecommendations()">
+                    <option value="">All Styles</option>
+                    <option value="casual">Casual</option>
+                    <option value="formal">Formal</option>
+                </select>
+                <select id="priceFilter" onchange="filterRecommendations()">
+                    <option value="">All Prices</option>
+                    <option value="budget">Budget (₹0-3000)</option>
+                    <option value="mid">Mid-range (₹3000-7000)</option>
+                    <option value="premium">Premium (₹7000+)</option>
+                </select>
+            </div>
+
+            <!-- Outfit Cards -->
+            <div id="outfitContainer" class="outfit-grid">
+                <p style="text-align: center; color: #666;">Analyze an image to see recommendations</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROFILE SECTION -->
+    <section id="profile" class="profile-section">
+        <div class="container">
+            <h2>Your Profile</h2>
+            <div class="profile-form">
+                <div class="form-group">
+                    <label for="userName">Name:</label>
+                    <input type="text" id="userName" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label for="userSkinTone">Skin Tone:</label>
+                    <select id="userSkinTone">
+                        <option value="fair">Fair</option>
+                        <option value="medium">Medium</option>
+                        <option value="deep">Deep</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="userFaceShape">Face Shape:</label>
+                    <select id="userFaceShape">
+                        <option value="oval">Oval</option>
+                        <option value="round">Round</option>
+                        <option value="square">Square</option>
+                        <option value="heart">Heart</option>
+                        <option value="rectangle">Rectangle</option>
+                        <option value="diamond">Diamond</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="userHairTexture">Hair Texture:</label>
+                    <select id="userHairTexture">
+                        <option value="straight">Straight</option>
+                        <option value="wavy">Wavy</option>
+                        <option value="curly">Curly</option>
+                        <option value="coily">Coily</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2024 Fashion AR Assistant. Powered by AI Styling Technology.</p>
+    </footer>
+
+    <script src="static/script.js"></script>
+</body>
+</html>

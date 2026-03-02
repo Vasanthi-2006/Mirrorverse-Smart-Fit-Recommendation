@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: fashion_ar_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=backend.app
+    volumes:
+      - ./backend:/app/backend
+      - ./uploads:/app/uploads
+    networks:
+      - fashion_network
+    depends_on:
+      - db
+
+  frontend:
+    image: nginx:alpine
+    container_name: fashion_ar_frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - fashion_network
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15-alpine
+    container_name: fashion_ar_db
+    environment:
+      - POSTGRES_DB=fashion_db
+      - POSTGRES_USER=fashion_user
+      - POSTGRES_PASSWORD=fashion_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - fashion_network
+
+volumes:
+  postgres_data:
+
+networks:
+  fashion_network:
+    driver: bridge
